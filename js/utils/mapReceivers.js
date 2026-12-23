@@ -1,6 +1,5 @@
 
-
-export const mapReceivers = ({ receivers }) => {
+export const mapReceivers = (receivers) => {
     const mappedReceivers = new Map();
 
     for (const [receiver, events] of receivers()) {
@@ -8,7 +7,9 @@ export const mapReceivers = ({ receivers }) => {
         if (typeof receiver === 'string') {
             const elements = document.querySelectorAll(receiver);
             if (!elements.length) continue;
-            for (const element of elements) mappedReceivers.set(element, events);
+            for (let i = 0; i < elements.length; i++) {
+                mappedReceivers.set(elements[i], events);
+            }
         } else {
             mappedReceivers.set(receiver, events);
         }

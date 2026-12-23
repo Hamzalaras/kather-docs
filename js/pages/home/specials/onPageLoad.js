@@ -1,10 +1,11 @@
-import { initBackup, initFetchedDataObj } from '../fetchData/initBackup.js';
-import { initPageState } from './funcs/initState.js';
-import { emitStartLinesHoldersAnimation } from './funcs/emitLinesHoldersAnimation.js';
 import { startFetchLines } from '../fetchData/fetch.js';
-import { hideNavBar } from '../../../globals/navBar/navBarManipulation.js';
+import { hideNavbar } from '../../../globals/navBar/navbarManipulation.js';
+import { initHomeState } from './funcs/initHomeState.js';
+import { initCanvasSize } from '../canvas/resizeCanvas.js';
+import { startVersesLoop } from '../animations/verses/startVersesLoop.js';
 
 export const functionsToRunOnPageLoad = () => ([
-    hideNavBar, initFetchedDataObj, initBackup, initPageState,
-    emitStartLinesHoldersAnimation, startFetchLines,
+    hideNavbar, initHomeState, initCanvasSize,
+    startVersesLoop,
+    routeVal => { startFetchLines(routeVal) },
 ]);

@@ -1,23 +1,26 @@
-import { initPageEventSystemMaker, initRegisterCb } from '../../../../systems/event/customize.js';
+import { METHODS } from '../../../../constants/methods.js';
+import { initPageEventSystemMaker, initRegisterHandler, initRegisterEvent } from '../../../../systems/event/customize.js';
 import { EventSystem } from '../../../../systems/event/EventSystem.js';
+import { MAIN_EVENTS_KEYS, MAIN_SYSTEM_NAME } from '../../constants/eventsKeys.js';
+import { MAIN_HANDLERS_KEYS } from '../../constants/handlersKeys.js';
 
-class DocumentationPageMainEvents extends EventSystem{};
+export const makeDocumentationMainEventSystem = initPageEventSystemMaker(MAIN_SYSTEM_NAME, EventSystem);
 
-export const makeDocumentationPageMainEventSystem = initPageEventSystemMaker({ 
-    className: 'DocumentationPageMainEvents', classInstance: DocumentationPageMainEvents,
-});
+const registerHandlerToggleMore = initRegisterHandler(MAIN_HANDLERS_KEYS.TOGGLE_MORE);
+const registerEventMoreToggle = initRegisterEvent(
+    MAIN_EVENTS_KEYS.MORE_TOGGLE,
+    [
+        MAIN_HANDLERS_KEYS.TOGGLE_MORE,
+    ],
+    METHODS.EMIT,
+    METHODS.ON,
+    false,
+    false,
+);
 
-const registerToggleMore = initRegisterCb({ eventName: 'click:more-elements', registerMethod: 'on' });
+export const registerDocumentationMainCustom = (eventSystem, handlers) => {
 
-const registerHashLinksHandler = initRegisterCb({ eventName: 'click:hash-links', registerMethod: 'on' });
+    registerHandlerToggleMore(eventSystem, handlers[MAIN_HANDLERS_KEYS.TOGGLE_MORE]);
 
-export const registerDocumentationPageMainCustomEvents = ({ eventSystem , cbs }) => {
-    
-    const customEventsReferences = new Map();
-    customEventsReferences.set('toggleMore:click:more-elements',
-        registerToggleMore(eventSystem, cbs.toggleMore));
-    customEventsReferences.set('hashLinksHandler:click:hash-links',
-        registerHashLinksHandler(eventSystem, cbs.hashLinksHandler));
-
-    return customEventsReferences;
+    registerEventMoreToggle(eventSystem);
 };

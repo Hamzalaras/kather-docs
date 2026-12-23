@@ -1,5 +1,5 @@
-import { showNavBar } from '../../../globals/navBar/navBarManipulation.js';
+import { showNavbar } from '../../../globals/navBar/navbarManipulation.js';
 
 export const functionsToRunOnPageLoad = () => ([
-    showNavBar,
+    showNavbar,
 ]);

@@ -1,22 +1,42 @@
-import { initPageEventSystemMaker, initRegisterCb } from '../../../../systems/event/customize.js';
+import { METHODS } from '../../../../constants/methods.js';
+import { initPageEventSystemMaker, initRegisterHandler, initRegisterEvent } from '../../../../systems/event/customize.js';
 import { EventSystem } from '../../../../systems/event/EventSystem.js';
+import { MAIN_EVENTS_KEYS, MAIN_SYSTEM_NAME } from '../../constants/eventsKeys.js';
+import { MAIN_HANDLERS_KEYS } from '../../constants/handlersKeys.js';
 
-class HomePageMainEvents extends EventSystem {};
+export const makeHomeMainEventSystem = initPageEventSystemMaker(MAIN_SYSTEM_NAME, EventSystem);
 
-export const makeHomePageMainEventSystem = initPageEventSystemMaker({ 
-    className: 'HomePageMainEvents', classInstance: HomePageMainEvents,
-});
+const registerHandlerEmitNavigateTo = initRegisterHandler(MAIN_HANDLERS_KEYS.EMIT_NAVIGATE_TO);
+const registerEventNavigate = initRegisterEvent(
+    MAIN_EVENTS_KEYS.NAVIGATE,
+    [
+        MAIN_HANDLERS_KEYS.EMIT_NAVIGATE_TO,
+    ],
+    METHODS.CHAINED_EMIT,
+    METHODS.ON,
+    false,
+    false,
+);
 
-const registerChangePageTo = initRegisterCb({ eventName: 'click:get-started-btn', registerMethod: 'on' });
-const registerResizeCnvs = initRegisterCb({ eventName: 'resize-cnvs', registerMethod: 'on' });
+const registerHandlerResizeCanvas = initRegisterHandler(MAIN_HANDLERS_KEYS.RESIZE_CANVAS);
+const registerEventCanvasResize = initRegisterEvent(
+    MAIN_EVENTS_KEYS.CANVAS_RESIZE,
+    [
+        MAIN_HANDLERS_KEYS.RESIZE_CANVAS,
+    ],
+    METHODS.EMIT,
+    METHODS.ON,
+    false,
+    false,
+);
 
-export const registerHomePageMainCustomEvents = ({ eventSystem , cbs }) => {
-    
-    const customEventsReferences = new Map();
-    customEventsReferences.set('changePageTo:click:get-started-btn',
-        registerChangePageTo(eventSystem, cbs.changePageTo));
-    customEventsReferences.set('resizeCnvs:resize-cnvs',
-        registerResizeCnvs(eventSystem, cbs.resizeCnvs));
+export const registerHomeMainCustom = (eventSystem, handlers) => {
 
-    return customEventsReferences;
+    registerHandlerEmitNavigateTo(eventSystem, handlers[MAIN_HANDLERS_KEYS.EMIT_NAVIGATE_TO]);
+
+    registerEventNavigate(eventSystem);
+
+    registerHandlerResizeCanvas(eventSystem, handlers[MAIN_HANDLERS_KEYS.RESIZE_CANVAS]);
+
+    registerEventCanvasResize(eventSystem);
 };

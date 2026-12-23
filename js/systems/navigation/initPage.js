@@ -1,54 +1,58 @@
+import { getGlobalDepotValue } from '../../globals/globalVariables/globalDepot.js';
 import { makeAbortController } from '../../utils/abortController.js';
-import { globalDomElements } from '../../globals/globalVariables/globalDomElements.js';
+import { errorManager } from '../errors/errorManager.js';
 
-const putHtml = ({ generateHtml }) => {
-    globalDomElements.dynamic.dynamicContainer.innerHTML = generateHtml();
+const putHtml = (generateHtml) => {
+    const dynamicContainer = getGlobalDepotValue('dynamicContainer', []);
+    dynamicContainer.innerHTML = generateHtml();
 };
 
-export const activeEventSystemListeners = ({ eventSystemListeners, eventSystem, signal }) => {
-    for (const [receiver, events] of eventSystemListeners) { 
-        for (const eventIfo of events) {
-            const listeners = eventIfo.listeners;
-            for (const listener of listeners) {
-                listener({ eventReceiver: receiver, eventToListen: eventIfo.event, eventSystem, signal });
+export const activeEventSystemListeners = (eventSystemListeners, eventSystem, signal) => {
+    for (const [receiver, events] of eventSystemListeners) {
+        const eventLen = events.length;
+        for (let i = 0; i < eventLen; i++) {
+            const listeners = events[i].listeners;
+            const listenersLen = listeners.length;
+            for (let j = 0; j < listenersLen; j++) {
+                listeners[j](receiver, events[i].event, eventSystem, signal);
             }
         }
     }
-};
+}
 
-export const activeEventsSystems = ({ eventsSystems }) => {
-    for (const [, eventSystemInfo] of eventsSystems) {
+export const activeEventsSystems = (eventsSystems) => {
+    for (const [name, eventSystemInfo] of eventsSystems) {
         eventSystemInfo.abortController = makeAbortController();
-        eventSystemInfo.eventSystem = eventSystemInfo.makePageEventSystem();
-        eventSystemInfo.customEventsReferences = eventSystemInfo.registerCustomEvents({ 
-            eventSystem: eventSystemInfo.eventSystem,
-            cbs: eventSystemInfo.cbs(),
-        });
-        activeEventSystemListeners({ 
-            eventSystemListeners: eventSystemInfo.getPageMappedReceivers(), 
-            eventSystem: eventSystemInfo.eventSystem, 
-            signal: eventSystemInfo.abortController.signal,
-        });
+        eventSystemInfo.eventSystem = eventSystemInfo.eventSystemMaker();
+        eventSystemInfo.customEventsRegister(
+            eventSystemInfo.eventSystem,
+            eventSystemInfo.handlers(),
+        );
+        activeEventSystemListeners(
+            eventSystemInfo.getMappedReceivers(), 
+            eventSystemInfo.eventSystem, 
+            eventSystemInfo.abortController.signal,
+        );
     }
     return eventsSystems;
 };
 
 
+export const initPage = async (routeVal) => {
+    putHtml(routeVal.generateHtml);
 
-
-export const initPage = async ({ routeVal }) => {
-    if (!routeVal) return;
+    routeVal.eventsSystems = activeEventsSystems(routeVal.prepareEventsSystems());
     
-    putHtml({ generateHtml: routeVal.generateHtml });
-    
-    
-    try {
-        routeVal.eventsSystems = activeEventsSystems({ eventsSystems: routeVal.prepareEventsSystems() })
-        for (const func of routeVal.specials.functionsToRunOnPageLoad()) {
-            await func({ routeVal });
+    const errors = [];
+    for (const func of routeVal.specials.functionsToRunOnPageLoad()) {
+        try {
+            await func(routeVal);
+        } catch (error) {
+            errors.push(error);
         }
-        
-    } catch (error) {
-        console.log(error);
+    }
+
+    if (errors.length > 0) {
+        await errorManager({ result: { errors } });
     }
 };

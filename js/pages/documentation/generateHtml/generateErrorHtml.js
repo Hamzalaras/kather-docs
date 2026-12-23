@@ -170,6 +170,45 @@ const errorCategoriesConfig = [
                 }
             },
             {
+                id: "error-verse-not-found",
+                code: "VERSE_NOT_FOUND",
+                message: "Verse not found or No verse matched the provided filters",
+                trigger: "When requesting a verse by ID that doesn't exist, or when using filters that match no verses.",
+                example: "GET /v1/verses/999999 or GET /v1/verses/random?sea=invalid",
+                response: {
+                    status: "error",
+                    message: "Verse not found",
+                    code: "VERSE_NOT_FOUND",
+                    timestamp: "2026-06-27T12:31:28.000Z"
+                }
+            },
+            {
+                id: "error-explanation-not-found",
+                code: "EXPLANATION_NOT_FOUND",
+                message: "Explanation not found",
+                trigger: "When requesting an explanation for a poem that exists but does not have an explanation record.",
+                example: "GET /v1/poems/1/explanation",
+                response: {
+                    status: "error",
+                    message: "Explanation not found",
+                    code: "EXPLANATION_NOT_FOUND",
+                    timestamp: "2026-06-27T12:31:28.000Z"
+                }
+            },
+            {
+                id: "error-audio-not-found",
+                code: "AUDIO_NOT_FOUND",
+                message: "Audio not found",
+                trigger: "When requesting audio for a poem that exists but does not have an audio recitation.",
+                example: "GET /v1/poems/1/audio",
+                response: {
+                    status: "error",
+                    message: "Audio not found",
+                    code: "AUDIO_NOT_FOUND",
+                    timestamp: "2026-06-27T12:31:28.000Z"
+                }
+            },
+            {
                 id: "error-offset-exceeds-total",
                 code: "OFFSET_EXCEEDS_TOTAL",
                 message: "Offset exceeds total number of items",
@@ -244,11 +283,11 @@ const errorCategoriesConfig = [
 
 const generateErrorDetailHtml = ({ id, code, message, trigger, example, response }) => {
     return `
-        <div id="${id}" class="mb-4">
-            <p id="${id}-more" class="w-full flex justify-between items-center bg-[#1B2A4A] text-[#E8D5B0] p-4 font-medium rounded-xl cursor-pointer select-none hover:bg-opacity-95 transition-all">
+        <div id="${id}">
+            <button type="button" id="${id}-more" aria-expanded="false" aria-controls="${id}-docs" class="w-full flex justify-between items-center gap-3 text-left bg-[#1B2A4A] text-[#E8D5B0] p-4 font-medium rounded-xl cursor-pointer select-none touch-manipulation transition duration-200 hover:bg-[#1B2A4A]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B2A4A]/40 focus-visible:ring-offset-2">
                 <span>${code}</span>
-                <span class="text-xs opacity-80">▼</span>
-            </p>
+                <span aria-hidden="true" class="shrink-0 text-xs opacity-80">▼</span>
+            </button>
             <div id="${id}-docs" class="hidden p-5 border-x border-b border-slate-200/80 rounded-b-xl space-y-4 bg-slate-50/50">
                 <p id="${id}-message" class="text-sm text-slate-600 leading-relaxed">
                     <strong class="text-slate-700">Message:</strong> ${message}
@@ -258,12 +297,12 @@ const generateErrorDetailHtml = ({ id, code, message, trigger, example, response
                 </p>
                 <div id="${id}-example" class="space-y-2">
                     <p class="text-sm text-slate-600">
-                        <strong class="text-slate-700">Example:</strong> <code class="bg-slate-100 px-1 py-0.5 rounded text-xs">${example}</code>
+                        <strong class="text-slate-700">Example:</strong> <code class="bg-slate-100 px-1 py-0.5 rounded text-xs break-words">${example}</code>
                     </p>
                 </div>
                 <div>
                     <p class="text-sm font-medium text-slate-700 mb-2">Response:</p>
-                    <pre id="${id}-example-response" class="block max-h-80 w-full overflow-auto bg-[#111C32] text-slate-200 p-4 rounded-lg font-mono text-xs md:text-sm border border-slate-800 scrollbar-thin"><code>${JSON.stringify(response, null, 4)}</code></pre>
+                    <pre id="${id}-example-response" class="max-h-80 w-full overflow-auto bg-[#111C32] text-slate-200 p-4 rounded-lg font-mono text-xs md:text-sm border border-slate-800 scrollbar-thin"><code>${JSON.stringify(response, null, 4)}</code></pre>
                 </div>
             </div>
         </div>
@@ -272,11 +311,11 @@ const generateErrorDetailHtml = ({ id, code, message, trigger, example, response
 
 const generateErrorCategoryHtml = ({ id, title, httpStatus, description, errorsConfig }) => {
     return `
-        <div id="${id}" class="mb-4">
-            <p id="${id}-more" class="w-full flex justify-between items-center bg-[#1B2A4A] text-[#E8D5B0] p-4 font-medium rounded-xl cursor-pointer select-none hover:bg-opacity-95 transition-all">
+        <div id="${id}">
+            <button type="button" id="${id}-more" aria-expanded="false" aria-controls="${id}-docs" class="w-full flex justify-between items-center gap-3 text-left bg-[#1B2A4A] text-[#E8D5B0] p-4 font-medium rounded-xl cursor-pointer select-none touch-manipulation transition duration-200 hover:bg-[#1B2A4A]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#e3d4c1]">
                 <span>${title}</span>
-                <span class="text-xs opacity-80">▼</span>
-            </p>
+                <span aria-hidden="true" class="shrink-0 text-xs opacity-80">▼</span>
+            </button>
             <div id="${id}-docs" class="hidden p-5 border-x border-b border-slate-200/80 rounded-b-xl space-y-4 bg-slate-50/50">
                 <p id="${id}-description" class="text-sm text-slate-600 leading-relaxed">
                     ${description}
@@ -284,7 +323,7 @@ const generateErrorCategoryHtml = ({ id, title, httpStatus, description, errorsC
                 <p id="${id}-http-status" class="text-sm">
                     <strong class="text-slate-700">HTTP Status:</strong> <code class="bg-slate-100 px-2 py-1 rounded text-xs font-semibold">${httpStatus}</code>
                 </p>
-                <div id="${id}-errors" class="space-y-2 mt-4 ml-2">
+                <div id="${id}-errors" class="space-y-3 mt-4 sm:ml-2">
                     ${errorsConfig.map(error => generateErrorDetailHtml(error)).join('')}
                 </div>
             </div>
@@ -294,16 +333,16 @@ const generateErrorCategoryHtml = ({ id, title, httpStatus, description, errorsC
 
 export const generateErrorsHtml = () => {
     return `
-        <div id="errors-documentation" class="max-w-5xl mx-auto p-4 md:p-6 font-sans text-slate-800">
-            <h3 id="errors-title" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight mb-3">Error Handling</h3>
+        <section id="errors-documentation" aria-labelledby="errors-title" class="max-w-5xl mx-auto p-4 md:p-6 font-sans text-slate-800 scroll-mt-24 sm:scroll-mt-28">
+            <h2 id="errors-title" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight mb-3">Error Handling</h2>
             <p id="errors-intro" class="text-sm md:text-base text-slate-600 mb-6 leading-relaxed">
                 The API uses standard HTTP status codes to indicate the success or failure of an API request. Error responses include a status field set to "error", a descriptive message, and an error code that identifies the specific error type. This guide details all possible errors and how to handle them.
             </p>
 
             <div class="bg-blue-50/40 border border-blue-200/60 rounded-xl p-4 mb-6">
-                <h4 class="text-sm font-bold uppercase tracking-wider text-blue-800 mb-2">Response Format</h4>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-blue-800 mb-2">Response Format</h3>
                 <p class="text-sm text-slate-600 leading-relaxed mb-3">All error responses follow this format:</p>
-                <pre class="block max-h-60 w-full overflow-auto bg-[#111C32] text-slate-200 p-3 rounded-lg font-mono text-xs border border-slate-800"><code>{
+                <pre class="max-h-60 w-full overflow-auto bg-[#111C32] text-slate-200 p-3 rounded-lg font-mono text-xs border border-slate-800 scrollbar-thin"><code>{
     "status": "error",
     "message": "Human-readable error message",
     "code": "ERROR_CODE",
@@ -316,7 +355,7 @@ export const generateErrorsHtml = () => {
             </div>
 
             <div class="bg-amber-50/40 border border-amber-200/60 rounded-xl p-4 mt-8">
-                <h4 class="text-sm font-bold uppercase tracking-wider text-amber-800 mb-2">Best Practices</h4>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-amber-800 mb-2">Best Practices</h3>
                 <ul class="text-sm text-slate-600 space-y-2 list-inside list-disc">
                     <li>Always check the HTTP status code first to determine the error category</li>
                     <li>Use the error code to programmatically handle specific errors</li>
@@ -325,6 +364,6 @@ export const generateErrorsHtml = () => {
                     <li>Log error codes and messages for debugging and monitoring</li>
                 </ul>
             </div>
-        </div>
+        </section>
     `;
 };

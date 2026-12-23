@@ -1,17 +1,17 @@
-import { makeAboutPageMainEventSystem, registerAboutPageMainCustomEvents } from './main/customize.js';
-import { getAboutPageMainMappedReceivers } from './main/listeners.js';
-import { defineAboutPageMainCbs } from '../cbs/defineCbs.js';
+import { MAIN_SYS_NAME } from '../constants/eventKeys.js';
+import { mainHandlers } from '../handlers/defineHandlers.js';
+import { makeAboutMainEventSystem, registerAboutMainCustom } from './main/customize.js';
+import { getAboutMainMappedReceivers } from './main/listeners.js';
 
 
 export const prepareHomePageEventsSystems = () => new Map([
-    ['aboutPageMain', {
-            cbs: defineAboutPageMainCbs,
+    [MAIN_SYS_NAME, {
+            handlers: mainHandlers,
             abortController: null,
-            makePageEventSystem: makeAboutPageMainEventSystem,
+            eventSystemMaker: makeAboutMainEventSystem,
             eventSystem: null,
-            registerCustomEvents: registerAboutPageMainCustomEvents,
-            customEventsReferences: null,
-            getPageMappedReceivers: getAboutPageMainMappedReceivers,
+            customEventsRegister: registerAboutMainCustom,
+            getMappedReceivers: getAboutMainMappedReceivers,
         }
     ],
 ]);

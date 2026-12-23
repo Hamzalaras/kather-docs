@@ -1,7 +1,7 @@
-import { emitStopLinesHolderAnimation } from './funcs/emitLinesHoldersAnimation.js';
 import { clearFetchLines } from '../fetchData/fetch.js';
+import { stopVersesLoop } from '../animations/verses/stopVersesLoop.js';
 
 
 export const functionsToRunOnPageClose = () => ([
-    clearFetchLines, emitStopLinesHolderAnimation,
+    stopVersesLoop, clearFetchLines,
 ]);

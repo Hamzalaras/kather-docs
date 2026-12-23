@@ -1,33 +1,78 @@
-import { initPageEventSystemMaker, initRegisterCb } from '../../../../systems/event/customize.js';
+import { METHODS } from '../../../../constants/methods.js';
+import { initPageEventSystemMaker, initRegisterHandler, initRegisterEvent } from '../../../../systems/event/customize.js';
 import { EventSystem } from '../../../../systems/event/EventSystem.js';
+import { MAIN_EVENTS_KEYS, MAIN_SYSTEM_NAME } from '../../constants/eventsKeys.js';
+import { MAIN_HANDLERS_KEYS } from '../../constants/handlersKeys.js';
 
-class PlayGroundPageMainEvents extends EventSystem{};
+export const makePlayGroundMainEventSystem = initPageEventSystemMaker(MAIN_SYSTEM_NAME, EventSystem);
 
-export const makePlayGroundPageMainEventSystem = initPageEventSystemMaker({ 
-    className: 'PlayGroundPageMainEvents', classInstance: PlayGroundPageMainEvents,
-});
+const registerHandlerClearResponse = initRegisterHandler(MAIN_HANDLERS_KEYS.CLEAR_RESPONSE);
+const registerEventResponseClear = initRegisterEvent(
+    MAIN_EVENTS_KEYS.RESPONSE_CLEAR,
+    [
+        MAIN_HANDLERS_KEYS.CLEAR_RESPONSE,
+    ],
+    METHODS.EMIT,
+    METHODS.ON,
+    false,
+    false,
+);
 
-export const registerSuggestButtonHandler = initRegisterCb({ eventName: 'click:suggest-button', registerMethod: 'on' });
-export const registerSendCancelButtonHandler = initRegisterCb({ eventName: 'click:send_cancel-button', registerMethod: 'on' });
-export const registerClearButtonHandler = initRegisterCb({ eventName: 'click:clear-button', registerMethod: 'on' });
+const registerHandlerToggleVisibility = initRegisterHandler(MAIN_HANDLERS_KEYS.TOGGLE_VISIBILITY);
+const registerHandlerSendApiCall = initRegisterHandler(MAIN_HANDLERS_KEYS.SEND_API_CALL);
+const registerEventGetApiResponse = initRegisterEvent(
+    MAIN_EVENTS_KEYS.GET_API_RESPONSE,
+    [
+        MAIN_HANDLERS_KEYS.TOGGLE_VISIBILITY,
+        MAIN_HANDLERS_KEYS.SEND_API_CALL,
+        MAIN_HANDLERS_KEYS.TOGGLE_VISIBILITY,
+    ],
+    METHODS.CHAINED_EMIT,
+    METHODS.ON,
+    false,
+    false,
+);
 
-export const registerDisableElements = initRegisterCb({ eventName: 'disable-elements', registerMethod: 'on' });
-export const registerEnableElements = initRegisterCb({ eventName: 'enable-elements', registerMethod: 'on' });
+const registerHandlerSendCancelButtonHandler = initRegisterHandler(MAIN_HANDLERS_KEYS.SEND_CANCEL_BUTTON_HANDLER);
+const registerEventHandelSendCancelButton = initRegisterEvent(
+    MAIN_EVENTS_KEYS.HANDLE_SEND_CANCEL_BUTTON,
+    [
+        MAIN_HANDLERS_KEYS.SEND_CANCEL_BUTTON_HANDLER,
+    ],
+    METHODS.EMIT,
+    METHODS.ON,
+    false,
+    true,
+);
 
-export const registerPlayGroundPageMainCustomEvents = ({ eventSystem , cbs }) => {
+const registerHandlerSuggestButtonHandler = initRegisterHandler(MAIN_HANDLERS_KEYS.SUGGEST_BUTTON_HANDLER);
+const registerEventHandleSuggestButton = initRegisterEvent(
+    MAIN_EVENTS_KEYS.HANDLE_SUGGEST_BUTTON,
+    [
+        MAIN_HANDLERS_KEYS.SUGGEST_BUTTON_HANDLER,
+    ],
+    METHODS.EMIT,
+    METHODS.ON,
+    false,
+    false,
+);
 
-    const customEventsReferences = new Map();
-    customEventsReferences.set('suggestButtonHandler:click:suggest-button',
-        registerSuggestButtonHandler(eventSystem, cbs.suggestButtonHandler));
-    customEventsReferences.set('sendCancelButtonHandler:click:send_cancel-button',
-        registerSendCancelButtonHandler(eventSystem, cbs.sendCancelButtonHandler));
-    customEventsReferences.set('clearButtonHandler:click:clear-button',
-        registerClearButtonHandler(eventSystem, cbs.clearButtonHandler));
+export const registerPlayGroundMainCustom = (eventSystem, handlers) => {
 
-    customEventsReferences.set('disableElements:disable-elements',
-        registerDisableElements(eventSystem, cbs.disableElements));
-    customEventsReferences.set('enableElements:enable-elements',
-        registerEnableElements(eventSystem, cbs.enableElements));
+    registerHandlerClearResponse(eventSystem, handlers[MAIN_HANDLERS_KEYS.CLEAR_RESPONSE]);
 
-    return customEventsReferences;
+    registerEventResponseClear(eventSystem);
+
+    registerHandlerToggleVisibility(eventSystem, handlers[MAIN_HANDLERS_KEYS.TOGGLE_VISIBILITY]);
+    registerHandlerSendApiCall(eventSystem, handlers[MAIN_HANDLERS_KEYS.SEND_API_CALL]);
+
+    registerEventGetApiResponse(eventSystem);
+
+    registerHandlerSendCancelButtonHandler(eventSystem, handlers[MAIN_HANDLERS_KEYS.SEND_CANCEL_BUTTON_HANDLER]);
+
+    registerEventHandelSendCancelButton(eventSystem);
+
+    registerHandlerSuggestButtonHandler(eventSystem, handlers[MAIN_HANDLERS_KEYS.SUGGEST_BUTTON_HANDLER]);
+
+    registerEventHandleSuggestButton(eventSystem);
 };

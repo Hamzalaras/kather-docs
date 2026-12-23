@@ -33,15 +33,15 @@ const queryParametersConfig = [
                 type: "string",
                 required: false,
                 default: "none",
-                description: "Search query string for fuzzy matching across poet names, poem titles, and line content. Supports both Arabic and English text. UTF-8 safe with trigram indexing."
+                description: "Search query string for fuzzy matching across poet names, poem titles, line content, and full verses. Supports both Arabic and English text. UTF-8 safe with trigram indexing."
             },
             {
                 id: "param-meta",
                 name: "meta",
-                type: "string",
+                type: "boolean",
                 required: false,
                 default: "false",
-                description: "When set to 'true', 'full', or 'all', includes metadata such as filter information in the response. Useful for UI state management. Set to 'false' or 'unset' to omit."
+                description: "Controls metadata inclusion using boolean validation. Valid values are 'true' or 'false' (validated by defineBoolean)."
             },
             {
                 id: "param-sort",
@@ -56,8 +56,24 @@ const queryParametersConfig = [
     {
         id: "params-filters-common",
         title: "Common Filters",
-        description: "Filter results by poet and poem attributes. These filters are available across multiple endpoints.",
+        description: "Filter results by poet, poem, and catalog attributes. These filters are available across multiple endpoints.",
         parametersConfig: [
+            {
+                id: "param-poet-id",
+                name: "poetId",
+                type: "integer",
+                required: false,
+                default: "none",
+                description: "Filter poems, lines, or verses by poet ID. Must be a positive integer."
+            },
+            {
+                id: "param-poem-id",
+                name: "poemId",
+                type: "integer",
+                required: false,
+                default: "none",
+                description: "Filter lines or verses by poem ID. Must be a positive integer."
+            },
             {
                 id: "param-era-id",
                 name: "era",
@@ -111,15 +127,38 @@ const queryParametersConfig = [
     {
         id: "params-filters-poem-specific",
         title: "Poem-Specific Filters",
-        description: "Additional filters available when querying poems.",
+        description: "Additional filters available when querying poems, lines, and verses.",
         parametersConfig: [
             {
                 id: "param-poem-type",
-                name: "poem_type",
+                name: "poemType",
                 type: "integer",
                 required: false,
                 default: "none",
                 description: "Filter poems by type (e.g., amudi, prose, tafila, foreign). Get available poem types from /v1/catalog/poemsTypes endpoint."
+            }
+        ]
+    },
+    {
+        id: "params-filters-media",
+        title: "Availability & Feature Filters",
+        description: "Filter poems, lines, and verses by the presence of audio recitations or literary explanations.",
+        parametersConfig: [
+            {
+                id: "param-has-audio",
+                name: "has_audio",
+                type: "boolean",
+                required: false,
+                default: "none",
+                description: "Filter records based on whether the associated poem has an audio recitation. Valid values: 'true' or 'false'."
+            },
+            {
+                id: "param-has-explanation",
+                name: "has_explanation",
+                type: "boolean",
+                required: false,
+                default: "none",
+                description: "Filter records based on whether the associated poem has an explanation. Valid values: 'true' or 'false'."
             }
         ]
     },
@@ -130,7 +169,7 @@ const queryParametersConfig = [
         parametersConfig: [
             {
                 id: "param-line-type",
-                name: "line_type",
+                name: "lineType",
                 type: "integer",
                 required: false,
                 default: "none",
@@ -141,16 +180,16 @@ const queryParametersConfig = [
 ];
 
 const generateParameterDetailHtml = ({ id, name, type, required, default: defaultVal, description }) => {
-    const requiredBadge = required 
-        ? '<span class="inline-block bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-semibold mr-1">Required</span>'
-        : '<span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded font-semibold mr-1">Optional</span>';
+    const requiredBadge = required
+        ? '<span class="inline-block bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-semibold">Required</span>'
+        : '<span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded font-semibold">Optional</span>';
 
     return `
-        <div id="${id}" class="mb-3 p-4 border border-slate-200/60 rounded-lg bg-white">
+        <div id="${id}" class="p-4 border border-slate-200/60 rounded-lg bg-white">
             <div class="flex items-start justify-between mb-2">
                 <div>
                     <p class="text-sm font-mono font-semibold text-slate-900">${name}</p>
-                    <div class="flex items-center gap-2 mt-1">
+                    <div class="flex flex-wrap items-center gap-2 mt-1">
                         ${requiredBadge}
                         <span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded font-mono">${type}</span>
                     </div>
@@ -166,11 +205,11 @@ const generateParameterDetailHtml = ({ id, name, type, required, default: defaul
 
 const generateParameterGroupHtml = ({ id, title, description, parametersConfig }) => {
     return `
-        <div id="${id}" class="mb-4">
-            <p id="${id}-more" class="w-full flex justify-between items-center bg-[#1B2A4A] text-[#E8D5B0] p-4 font-medium rounded-xl cursor-pointer select-none hover:bg-opacity-95 transition-all">
+        <div id="${id}">
+            <button type="button" id="${id}-more" aria-expanded="false" aria-controls="${id}-docs" class="w-full flex justify-between items-center gap-3 text-left bg-[#1B2A4A] text-[#E8D5B0] p-4 font-medium rounded-xl cursor-pointer select-none touch-manipulation transition duration-200 hover:bg-[#1B2A4A]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#e3d4c1]">
                 <span>${title}</span>
-                <span class="text-xs opacity-80">▼</span>
-            </p>
+                <span aria-hidden="true" class="shrink-0 text-xs opacity-80">▼</span>
+            </button>
             <div id="${id}-docs" class="hidden p-5 border-x border-b border-slate-200/80 rounded-b-xl space-y-4 bg-slate-50/50">
                 <p id="${id}-description" class="text-sm text-slate-600 leading-relaxed">
                     ${description}
@@ -185,17 +224,17 @@ const generateParameterGroupHtml = ({ id, title, description, parametersConfig }
 
 export const generateQueryParametersHtml = () => {
     return `
-        <div id="query-params" class="max-w-5xl mx-auto p-4 md:p-6 font-sans text-slate-800">
-            <h3 id="query-params-title" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight mb-3">Query Parameters</h3>
+        <section id="query-params" aria-labelledby="query-params-title" class="max-w-5xl mx-auto p-4 md:p-6 font-sans text-slate-800 scroll-mt-24 sm:scroll-mt-28">
+            <h2 id="query-params-title" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight mb-3">Query Parameters</h2>
             <p id="query-params-intro" class="text-sm md:text-base text-slate-600 mb-6 leading-relaxed">
                 The KATHER API supports flexible filtering, pagination, and search across endpoints. Query parameters are optional unless specified otherwise and can be combined to narrow results. All parameters are case-insensitive for string values, and IDs must be positive integers.
             </p>
 
             <div class="bg-blue-50/40 border border-blue-200/60 rounded-xl p-4 mb-6">
-                <h4 class="text-sm font-bold uppercase tracking-wider text-blue-800 mb-2">Query Format</h4>
-                <p class="text-sm text-slate-600 leading-relaxed mb-3">Parameters are passed as URL query strings. Multiple values can be combined using the ampersand (&) separator:</p>
-                <pre class="block max-h-40 w-full overflow-auto bg-[#111C32] text-slate-200 p-3 rounded-lg font-mono text-xs border border-slate-800"><code>GET /v1/poets?era=3&country=1&gender=male&limit=20&offset=0
-GET /v1/poems?topic=1&sea=1&sort=-order&limit=10&q=love</code></pre>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-blue-800 mb-2">Query Format</h3>
+                <p class="text-sm text-slate-600 leading-relaxed mb-3">Parameters are passed as URL query strings. Multiple values can be combined using the ampersand (&amp;) separator:</p>
+                <pre class="max-h-40 w-full overflow-auto bg-[#111C32] text-slate-200 p-3 rounded-lg font-mono text-xs border border-slate-800 scrollbar-thin"><code>GET /v1/poets?era=3&amp;country=1&amp;gender=male&amp;limit=20&amp;offset=0
+GET /v1/poems?topic=1&amp;sea=1&amp;has_audio=true&amp;has_explanation=true&amp;limit=10&amp;q=love</code></pre>
             </div>
 
             <div class="space-y-3">
@@ -203,7 +242,7 @@ GET /v1/poems?topic=1&sea=1&sort=-order&limit=10&q=love</code></pre>
             </div>
 
             <div class="bg-amber-50/40 border border-amber-200/60 rounded-xl p-4 mt-8">
-                <h4 class="text-sm font-bold uppercase tracking-wider text-amber-800 mb-2">Notes</h4>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-amber-800 mb-2">Notes</h3>
                 <ul class="text-sm text-slate-600 space-y-2 list-inside list-disc">
                     <li>Providing empty or unset values for filter parameters will filter and return records where that specific attribute is null for that filter.</li>
                     <li>Filter values must exactly match one of the target properties (id, name_ar, name_en) or match its recognized aliases.</li>
@@ -213,6 +252,6 @@ GET /v1/poems?topic=1&sea=1&sort=-order&limit=10&q=love</code></pre>
                     <li>Pagination defaults to endpoint-specific limits (maximum 50 items) and offset=0 if not specified.</li>
                 </ul>
             </div>
-        </div>
+        </section>
     `;
 };

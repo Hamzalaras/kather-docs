@@ -1,70 +1,44 @@
 import { initEmitListener } from '../../../../systems/event/listeners.js';
 import { mapReceivers } from '../../../../utils/mapReceivers.js';
-import { getCachedRouteVal } from '../../../../routes/routes.js';
+import { MAIN_EVENTS_KEYS } from '../../constants/eventsKeys.js';
+import { DOM_EVENTS } from '../../../../constants/domEvents.js';
+import { DOM_ELEMENTS_IDS } from '../../constants/dom.js';
 
-const suggestButtonHandlerEmitListener = () => {
-    const getParams = () => {
-        const { endpointInput } = getCachedRouteVal({ pathName: '#/play-ground' }).depot
-                                        .pageStates.playGroundPageState.elements;
-        return { endpointInput };
-    };
+const handleSendCancelButtonListener = initEmitListener(
+    MAIN_EVENTS_KEYS.HANDLE_SEND_CANCEL_BUTTON,
+    {}
+);
 
-    return initEmitListener({
-        eventName: 'click:suggest-button',
-        emitMethod: 'emit',
-        getParams,
-    });
-};
+const responseClearListener = initEmitListener(
+    MAIN_EVENTS_KEYS.RESPONSE_CLEAR,
+    {}
+);
 
-const sendCancelButtonHandlerEmitListener = () => {
-    const getParams = () => {
-        const { playGroundPageState } = getCachedRouteVal({ pathName: '#/play-ground' }).depot
-                                        .pageStates;
-        return { playGroundPageState };
-    };
-    
-    return initEmitListener({
-        eventName: 'click:send_cancel-button',
-        emitMethod: 'emit',
-        getParams,
-    });
-};
+const handleSuggestButtonListener = initEmitListener(
+    MAIN_EVENTS_KEYS.HANDLE_SUGGEST_BUTTON,
+    {}
+);
 
-const clearButtonHandlerEmitListener = () => {
-    const getParams = () => {
-        const { responseOutput } = getCachedRouteVal({ pathName: '#/play-ground' }).depot
-                                        .pageStates.playGroundPageState.elements;
-        return { responseOutput };
-    };
-
-    return initEmitListener({
-        eventName: 'click:clear-button',
-        emitMethod: 'emit',
-        getParams,
-    });
-};
-
-
-const playGroundPageMainReceivers = () => {
+const playGroundMainReceivers = () => {
     const receivers = new Map();
-    receivers.set('#suggest-button', [
+    receivers.set(`#${DOM_ELEMENTS_IDS.SUGGEST_BTN}`, [
             {
-                event: 'click',
-                listeners: [suggestButtonHandlerEmitListener()],
+                event: DOM_EVENTS.CLICK,
+                listeners: [handleSuggestButtonListener],
             },
         ]
     );
-    receivers.set('#send_cancel-button', [
+    receivers.set(`#${DOM_ELEMENTS_IDS.SEND_CANCEL_BTN}`, [
             {
-                event: 'click',
-                listeners: [sendCancelButtonHandlerEmitListener()],
+                event: DOM_EVENTS.CLICK,
+                listeners: [handleSendCancelButtonListener],
             },
         ]
     );
-    receivers.set('#clear-button', [
+    receivers.set(`#${DOM_ELEMENTS_IDS.CLEAR_BTN}`, [
             {
-                event: 'click',
-                listeners: [clearButtonHandlerEmitListener()],
+                event: DOM_EVENTS.CLICK,
+                listeners: [responseClearListener],
             },
         ]
     );
@@ -72,4 +46,4 @@ const playGroundPageMainReceivers = () => {
 };
 
 
-export const getPlayGroundPageMainMappedReceivers = () => mapReceivers({ receivers: playGroundPageMainReceivers });
+export const getPlayGroundMainMappedReceivers = () => mapReceivers(playGroundMainReceivers);

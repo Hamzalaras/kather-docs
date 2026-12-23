@@ -1,48 +1,40 @@
 import { initEmitListener } from '../../../../systems/event/listeners.js';
+import { MAIN_EVENTS_KEYS } from '../../constants/eventsKeys.js';
 import { mapReceivers } from '../../../../utils/mapReceivers.js';
-import { getCachedRouteVal } from '../../../../routes/routes.js';
+import { DOM_EVENTS } from '../../../../constants/domEvents.js';
+import { DOM_ELEMENTS_IDS } from '../../constants/dom.js';
+import { ROUTES } from '../../../../constants/routes.js';
 
-const startBtnEmitListener = () => initEmitListener({
-    eventName: 'click:get-started-btn', 
-    emitMethod: 'emit',
-    currentPath: '#/',
-    targetPath: '#/documentation',
-    addToHistory: true,
-});
+const navigateListener = initEmitListener(
+    MAIN_EVENTS_KEYS.NAVIGATE,
+    {
+        addToHistory: true,
+        targetPath: ROUTES.DOCUMENTATION,
+    },
+);
 
-const resizeCnvsEmitListener = () => {
-    const getParams = () => {
-        const homePageState = getCachedRouteVal({ pathName: '#/' }).depot.pageState.homePageState;
-        return {
-            cnvs: homePageState.elements.linesCnvs,
-            timerContainer: homePageState.timers,
-        };
-    };
-    return initEmitListener({
-        eventName: 'resize-cnvs',
-        emitMethod: 'emit',
-        getParams,
-    });
-};
+const canvasResizeListener = initEmitListener(
+    MAIN_EVENTS_KEYS.CANVAS_RESIZE,
+    {},
+);
 
-
-const homePageMainReceivers = () => {
+const homeMainReceivers = () => {
     const receivers = new Map();
-    receivers.set('#get-started-btn', [
+    receivers.set(`#${DOM_ELEMENTS_IDS.EXPLORE_BTN}`, [
             {
-                event: 'click',
-                listeners: [startBtnEmitListener()],
+                event: DOM_EVENTS.CLICK,
+                listeners: [navigateListener],
             },
         ]
     );
-    receivers.set(window,[
+    receivers.set(window, [
             {
-                event: 'resize',
-                listeners: [resizeCnvsEmitListener()],
+                event: DOM_EVENTS.RESIZE,
+                listeners: [canvasResizeListener],
             },
         ]
     );
     return receivers;
 };
 
-export const getHomePageMainMappedReceivers = () => mapReceivers({ receivers: homePageMainReceivers });
+export const getHomeMainMappedReceivers = () => mapReceivers(homeMainReceivers);

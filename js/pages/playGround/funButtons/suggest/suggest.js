@@ -1,59 +1,113 @@
-import { ENDPOINTS_PARAMS } from '../../../../constants/params.js';
-import { POETRY_ENDPOINTS } from '../../../../constants/http.js';
-import { KATHER_INFO } from '../../../../constants/apiInfo.js';
+import { SUGGESTION_ENDPOINTS } from '../../../../constants/params.js';
+import { KATHER_INFO_KEYS } from '../../../../globals/katherInfo/constants.js';
+import { getGlobalDepotValue } from '../../../../globals/globalVariables/globalDepot.js';
 import { randomArrEle, randomSkip } from '../../../../utils/randoms.js';
+import { getCachedRouteVal } from '../../../../routes/routes.js';
+import { ROUTES } from '../../../../constants/routes.js';
 
-
-const buildSuggestion = () => {
-    const randomRoute = randomArrEle(Object.keys(POETRY_ENDPOINTS));
-    const routeEndpoints = ENDPOINTS_PARAMS[randomRoute];
-    let [endpoint, endpointParams] = randomArrEle([...routeEndpoints]);
-    
-    if (endpoint.includes('/:id')) endpoint = endpoint.replace(':id', randomSkip(KATHER_INFO[randomRoute].count));
-
-    let url = `${POETRY_ENDPOINTS[randomRoute]}${endpoint}`;
-
-    if (!endpointParams.size) return url;
-
-    const params = {};
-    const take = Math.min(2, endpointParams.size);
-    const queryParts = [];
-    
-    const paramsArray = [...endpointParams];
-
-    for (let i = 0; i < take;) {
-        const [paramName, paramValues] = randomArrEle(paramsArray); 
-        if (params[paramName]) continue; 
-        
-        params[paramName] = true; 
-        i++; 
-        
-        const paramValue = randomArrEle(paramValues);
-        let finalVal = '';
-        
-        if (paramValue && typeof paramValue === 'object') {
-            const val = randomArrEle(Object.values(paramValue));
-            finalVal = Array.isArray(val) ? randomArrEle(val) : val;
-        } else {
-            finalVal = paramValue;
-        }
-        
-        if (finalVal !== undefined && finalVal !== null) {
-            queryParts.push(`${paramName}=${finalVal}`);
-        }
+const shuffle = (arr) => {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
     }
-
-    if (queryParts.length > 0) {
-        url += '?' + queryParts.join('&');
-    }
-
-    return url;
+    return copy;
 };
 
+const pickWeightedEndpoint = (endpoints) => {
+    const totalWeight = endpoints.reduce((sum, ep) => sum + (ep.weight ?? 1), 0);
+    let roll = Math.random() * totalWeight;
 
-export const suggestButtonHandler = ({ endpointInput, getParams }) => {
-    if (typeof getParams === 'function') {
-        ({ endpointInput } = getParams());
+    for (const ep of endpoints) {
+        roll -= ep.weight ?? 1;
+        if (roll <= 0) return ep;
     }
-    endpointInput.value = buildSuggestion();
+
+    return endpoints[endpoints.length - 1];
+};
+
+const pickCatalogValue = (item, modes) => {
+    if (!item || typeof item !== 'object') return null;
+
+    const candidates = modes
+        .map((mode) => {
+            const raw = item[mode];
+            if (Array.isArray(raw)) {
+                const clean = raw.filter((v) => typeof v === 'string' && v.trim() !== '');
+                return clean.length ? randomArrEle(clean) : null;
+            }
+            return raw;
+        })
+        .filter((val) => val !== undefined && val !== null && val !== '');
+
+    return candidates.length ? randomArrEle(candidates) : null;
+};
+
+const pickStaticValue = (values) => {
+    if (!Array.isArray(values) || !values.length) return null;
+    return randomArrEle(values);
+};
+
+const resolveParamValue = (descriptor) => {
+    if (!descriptor) return null;
+
+    if (descriptor.type === 'static') {
+        return pickStaticValue(descriptor.values);
+    }
+
+    if (descriptor.type === 'catalog') {
+        const list = getGlobalDepotValue(descriptor.key, [KATHER_INFO_KEYS.MAIN_KEY, KATHER_INFO_KEYS.CATALOG_KEY]) || [];
+        if (!list.length) return null;
+        return pickCatalogValue(randomArrEle(list), descriptor.modes);
+    }
+
+    return null;
+};
+
+const buildQueryString = (paramsDef) => {
+    if (!paramsDef) return '';
+
+    const entries = Object.entries(paramsDef);
+    if (!entries.length) return '';
+
+    const upper = Math.min(2, entries.length);
+    const lower = Math.min(1, upper);
+    const targetCount = Math.floor(Math.random() * (upper - lower + 1)) + lower;
+
+    const queryParts = [];
+
+    for (const [paramName, descriptor] of shuffle(entries)) {
+        if (queryParts.length >= targetCount) break;
+
+        const value = resolveParamValue(descriptor);
+        if (value === null || value === undefined || value === '') continue;
+
+        queryParts.push(`${paramName}=${String(value)}`);
+    }
+
+    return queryParts.length ? `?${queryParts.join('&')}` : '';
+};
+
+export const buildSuggestion = () => {
+    const available = SUGGESTION_ENDPOINTS.filter((ep) => {
+        if (typeof ep.url !== 'function') return true;
+        return ep.totalKey ? getGlobalDepotValue(ep.totalKey, [KATHER_INFO_KEYS.MAIN_KEY]) > 0 : false;
+    });
+
+    if (!available.length) return '';
+
+    const selected = pickWeightedEndpoint(available);
+    const baseUrl = typeof selected.url === 'function'
+        ? selected.url(randomSkip(getGlobalDepotValue(selected.totalKey, [KATHER_INFO_KEYS.MAIN_KEY]) + 1))
+        : selected.url;
+
+    const query = buildQueryString(selected.params);
+    return `${baseUrl}${query}`;
+};
+
+export const suggestButtonHandler = () => {
+    const suggestion = buildSuggestion();
+    if (suggestion) {
+        getCachedRouteVal(ROUTES.PLAY_GROUND).depot.states.playGroundState.elements.endpointInput.value = suggestion;
+    }
 };

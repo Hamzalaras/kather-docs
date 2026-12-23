@@ -1,36 +1,36 @@
 import { popupState } from './popupState.js';
-import { toggleClass } from '../../utils/elementsManipulation/toggles.js';
+import { toggleClass } from '../../utils/toggles.js';
+import { DOM_EVENTS } from '../../constants/domEvents.js';
 
-export const quickPopupShow = ({ eventSystem: globalEventSystem }) => {
-    if (popupState.isActive) return;
-    popupState.isActive = true;
+export const popupShow = (context) => {
 
-    const { popupContainer } = popupState.elements;
-    toggleClass({ element: popupContainer, classVals: ['hidden'], applyOrRemove: 'remove'});
+    const { popupContainer, popupContent, popupTitle } = popupState.elements;
+    if (context.popupTitle) {
+        popupTitle.textContent = context.popupTitle;
+    }
+    if (context.popupContent) {
+        popupContent.textContent = context.popupContent;
+    }
+    toggleClass(popupContainer, ['hidden'], 'remove');
     popupState.elements.popupContainer.offsetWidth;
-    toggleClass({ element: popupContainer, classVals: ['opacity-0'], applyOrRemove: 'remove' });
-    toggleClass({ element: popupContainer, classVals: ['opacity-100'], applyOrRemove: 'apply'});
-    
-    popupContainer.addEventListener('transitionend', eventObj => {
-        if (eventObj.target === popupContainer && eventObj.propertyName === 'opacity') { 
-            popupState.timers.popupContainerOpacity = setTimeout(async () => {
-                await globalEventSystem.emit({ eventName: 'quick-popup-hide', eventSystem: globalEventSystem });
-            }, 2_000);
+    toggleClass(popupContainer, ['opacity-0'], 'remove');
+
+    popupContainer.addEventListener(DOM_EVENTS.TRANSITIONED, eventObj => {
+        if (eventObj.target === popupContainer && eventObj.propertyName === 'opacity') {
+            popupState.timers.popupContainerOpacity = setTimeout(popupHide, 2_000);
         }
     }, { once: true });
 };
 
-export const quickPopupHide = ({ eventSystem: globalEventSystem }) => {
-    if (!popupState.isActive) return;
+const popupHide = () => {
 
     if (popupState.timers.popupContainerOpacity) clearTimeout(popupState.timers.popupContainerOpacity);
-    
-    const { popupContainer } = popupState.elements;
-    toggleClass({ element: popupContainer, classVals: ['opacity-100'], applyOrRemove: 'remove'});
-    toggleClass({ element: popupContainer, classVals: ['opacity-0'], applyOrRemove: 'apply'});
-    popupContainer.addEventListener('transitionend', eventObj => {
+
+    const popupContainer = popupState.elements.popupContainer;
+    toggleClass(popupContainer, ['opacity-0'], 'apply');
+    popupContainer.addEventListener(DOM_EVENTS.TRANSITIONED, eventObj => {
         if (eventObj.target === popupContainer && eventObj.propertyName === 'opacity') {
-            toggleClass({ element: popupContainer, classVals: ['hidden'], applyOrRemove: 'apply'});
+            toggleClass(popupContainer, ['hidden'], 'apply');
             popupState.reset();
         }
     }, { once: true });

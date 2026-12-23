@@ -1,17 +1,16 @@
-import { makeDocumentationPageMainEventSystem, registerDocumentationPageMainCustomEvents } from './main/customize.js';
-import { getDocumentationPageMainMappedReceivers } from './main/listeners.js';
-import { documentationPageMainCbs } from '../cbs/defineCbs.js';
+import { makeDocumentationMainEventSystem, registerDocumentationMainCustom } from './main/customize.js';
+import { getDocumentationMainMappedReceivers } from './main/listeners.js';
+import { MAIN_SYSTEM_NAME } from '../constants/eventsKeys.js';
+import { mainHandlers } from '../handlers/defineHandlers.js';
 
-
-export const prepareDocumentationPageEventsSystems = () => new Map([
-    ['documentationPageMain', {
-            cbs: documentationPageMainCbs,
+export const prepareDocumentationEventsSystems = () => new Map([
+    [MAIN_SYSTEM_NAME, {
+            handlers: mainHandlers,
             abortController: null,
-            makePageEventSystem: makeDocumentationPageMainEventSystem,
+            eventSystemMaker: makeDocumentationMainEventSystem,
             eventSystem: null,
-            registerCustomEvents: registerDocumentationPageMainCustomEvents,
-            customEventsReferences: null,
-            getPageMappedReceivers: getDocumentationPageMainMappedReceivers,
+            customEventsRegister: registerDocumentationMainCustom,
+            getMappedReceivers: getDocumentationMainMappedReceivers,
         }
-    ],
+    ]
 ]);

@@ -1,8 +1,7 @@
-import { showNavBar } from '../../../globals/navBar/navBarManipulation.js';
-import { initPageState } from './funcs/initState.js';
-
+import { initPlayGroundState } from './funcs/initPlayGroundState.js';
+import { showNavbar } from '../../../globals/navBar/navbarManipulation.js';
 
 
 export const functionsToRunOnPageLoad = () => ([
-    initPageState, showNavBar,
+    initPlayGroundState, showNavbar,
 ]);

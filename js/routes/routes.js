@@ -2,9 +2,19 @@
 export const routes = new Map();
 export const cachedRoutes = new Map();
 
-export const getRouteVal = async ({ pathName }) => {
+const MAX_CACHE_SIZE = 6;
+
+const stableRoutes = () => {
+    if (cachedRoutes.size < MAX_CACHE_SIZE) return;
+    cachedRoutes.delete(cachedRoutes.keys().next().value);
+};
+
+export const getRouteVal = async (pathName) => {
     if (cachedRoutes.has(pathName)) {
-        return cachedRoutes.get(pathName);
+        const val = cachedRoutes.get(pathName);
+        cachedRoutes.delete(val);
+        cachedRoutes.set(pathName, val);
+        return val;
     }
 
     const loadVal = routes.get(pathName);
@@ -12,7 +22,13 @@ export const getRouteVal = async ({ pathName }) => {
     
     const val = await loadVal();
     cachedRoutes.set(pathName, val);
+    stableRoutes();
     return val;
 };
 
-export const getCachedRouteVal = ({ pathName }) => cachedRoutes.get(pathName);
+export const getCachedRouteVal = (pathName) => {
+    const val = cachedRoutes.get(pathName);
+    cachedRoutes.delete(pathName);
+    cachedRoutes.set(pathName, val);
+    return val;
+};

@@ -1,43 +1,48 @@
+import { errorManager } from '../errors/errorManager.js';
 
-export const closeAbortController = ({ eventSystemInfo }) => {
-    eventSystemInfo.abortController.controller.abort();
+export const closeAbortController = (eventSystemInfo) => {
+    eventSystemInfo.abortController.controller.abort('Close page');
     eventSystemInfo.abortController.controller = null;
     eventSystemInfo.abortController.signal = null;
     eventSystemInfo.abortController = null;
 };
 
-export const closeEventsSystem = ({ routeVal }) => {
+export const closeEventsSystem = (routeVal) => {
     for (const [, eventSystemInfo] of routeVal.eventsSystems) {
-        closeAbortController({ eventSystemInfo });
-        eventSystemInfo.eventSystem.offAll();
+        closeAbortController(eventSystemInfo);
+        eventSystemInfo.eventSystem.reset();
         eventSystemInfo.eventSystem = null;
-        eventSystemInfo.customEventsReferences.clear();
-        eventSystemInfo.customEventsReferences = null;
-        eventSystemInfo.mappedReceivers = null;
     }
 };
 
 
-const clearDepot = ({ objToClear }) => {
-
+const clearDepot = (objToClear) => {
     for (const key of Object.keys(objToClear)) {
         const val = objToClear[key];
-        if (!val) continue;
-        if (typeof val === 'object') {
-            if (val.clearOnClose) delete objToClear[key];
-            else clearDepot(val);
-        } else {
-            delete objToClear[key];
+        if (val && typeof val === 'object' && !Array.isArray(val)) {
+            if (val.clearOnClose) {
+                delete objToClear[key];
+            } else {
+                clearDepot(val);
+            }
         }
     }
 };
 
 
-export const closePage = async ({ routeVal }) => {
+export const closePage = async (routeVal) => {
+    const errors = [];
     for (const func of routeVal.specials.functionsToRunOnPageClose()) {
-        await func({ routeVal });
+        try {
+            await func(routeVal);
+        } catch (error) {
+            errors.push(error);
+        }
+    }
+    if (errors.length > 0) {
+        await errorManager({ result: { errors } });
     }
 
-    closeEventsSystem({ routeVal });
-    clearDepot({ objToClear: routeVal.depot });
+    closeEventsSystem(routeVal);
+    clearDepot(routeVal.depot);
 };

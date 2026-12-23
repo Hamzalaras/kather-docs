@@ -1,11 +1,14 @@
-import { globalDomElements } from '../globalVariables/globalDomElements.js';
+
 
 export const popupState = {
-    elements: globalDomElements.static.popup,
+    elements: {
+        popupContainer: document.querySelector('#popup-container'),
+        popupTitle: document.querySelector('#popup-title'),
+        popupContent: document.querySelector('#popup-content'),
+    },
     timers: {
         popupContainerOpacity: null,
     },
-    isActive: false,
 
     reset() {
         this.elements.popupTitle.textContent = 'Error';

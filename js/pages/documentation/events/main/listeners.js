@@ -1,35 +1,23 @@
 import { initEmitListener } from '../../../../systems/event/listeners.js';
 import { mapReceivers } from '../../../../utils/mapReceivers.js';
+import { MAIN_EVENTS_KEYS } from '../../constants/eventsKeys.js';
 
-const moreElementsEmitListener = () => initEmitListener({
-    eventName: 'click:more-elements',
-    emitMethod: 'emit',
-});
+const moreToggleEmitListener = initEmitListener(
+    MAIN_EVENTS_KEYS.MORE_TOGGLE,
+    {},
+);
 
-const hashLinksEmitListener = () => initEmitListener({
-    eventName: 'click:hash-links',
-    emitMethod: 'emit',
-});
-
-
-const documentationPageMainReceivers = () => {
+const documentationMainReceivers = () => {
     const receivers = new Map();
 
     receivers.set('[id$="-more"]', [
             {
                 event: 'click',
-                listeners: [moreElementsEmitListener()],
-            },
-        ]
-    );
-    receivers.set('[id$="-link"]', [
-            {
-                event: 'click',
-                listeners: [hashLinksEmitListener()],
+                listeners: [moreToggleEmitListener],
             },
         ]
     );
     return receivers;
 };
 
-export const getDocumentationPageMainMappedReceivers = () => mapReceivers({ receivers: documentationPageMainReceivers });
+export const getDocumentationMainMappedReceivers = () => mapReceivers(documentationMainReceivers);

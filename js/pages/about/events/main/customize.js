@@ -1,13 +1,9 @@
-import { initPageEventSystemMaker, initRegisterCb } from '../../../../systems/event/customize.js';
+import { initPageEventSystemMaker } from '../../../../systems/event/customize.js';
 import { EventSystem } from '../../../../systems/event/EventSystem.js';
+import { MAIN_SYS_NAME } from '../../constants/eventKeys.js';
 
-class AboutPageMainEvents extends EventSystem {};
 
-export const makeAboutPageMainEventSystem = initPageEventSystemMaker({ 
-    className: 'AboutPageMainEvents', classInstance: AboutPageMainEvents,
-});
-export const registerAboutPageMainCustomEvents = ({ eventSystem , cbs }) => {
+export const makeAboutMainEventSystem = initPageEventSystemMaker(MAIN_SYS_NAME, EventSystem);
+export const registerAboutMainCustom = (eventSystem, handlers) => {
     
-    const customEventsReferences = new Map();   
-    return customEventsReferences;
 };

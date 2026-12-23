@@ -1,4 +1,4 @@
-import { generateAboutPageHtml as generateHtml } from './generateHtml/generateHtml.js';
+import { generateAboutHtml as generateHtml } from './generateHtml/generateHtml.js';
 import { prepareHomePageEventsSystems as prepareEventsSystems } from './events/eventsSystems.js';
 import { functionsToRunOnPageLoad } from './specials/onPageLoad.js';
 import { functionsToRunOnPageClose } from './specials/onPageClose.js';

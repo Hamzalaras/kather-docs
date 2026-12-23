@@ -1,4 +1,4 @@
-import { startApp } from './js/startApp.js';
+import { startApp } from './js/entryPoint.js';
 
 
 await startApp();

@@ -1,13 +1,10 @@
 
+export const initPageEventSystemMaker = (instanceName, Class) => () => new Class(instanceName);
 
-export const initPageEventSystemMaker = ({ className, classInstance }) => () => new classInstance(className);
+export const initRegisterHandler = (handlerKey) => (eventSystem, handler) => {
+    eventSystem.registerHandler(handlerKey, handler);
+};
 
-export const initRegisterCb = ({ eventName, registerMethod = 'on' }) => {
-    return (eventSystem, cb) => {
-        if (registerMethod === 'on') {
-            return eventSystem.on(eventName, cb);
-        } else if (registerMethod === 'once') {
-            return eventSystem.once(eventName, cb);
-        }
-    };
+export const initRegisterEvent = (eventKey, handlersKeys, triggerMethod, registerMethod, isBlocked, doubleRun) => (eventSystem) => {
+    eventSystem[registerMethod](eventKey, handlersKeys, triggerMethod, isBlocked, doubleRun);
 };

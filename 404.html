@@ -1,11 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <p>error :(</p>
-</body>
+    <meta name="robots" content="noindex, nofollow">
+    <title>Redirecting...</title>
+    <script>
+      (() => {
+        const BASE_PATH = '/kather-docs/';
+        const SESSION_KEY = 'spa_redirect_url';
+        const LOOP_GUARD_KEY = 'spa_redirect_count';
+        const MAX_REDIRECTS = 3;
+
+        const showFallbackError = () => {
+          const render = () => {
+            document.title = '404 - Page Not Found';
+            document.body.innerHTML =
+              '<h1>404 - Page Not Found</h1>' +
+              '<p>Too many redirects or browser storage is unavailable.</p>' +
+              '<a href="' + BASE_PATH + '">Go Home</a>';
+          };
+
+          if (document.body) {
+            render();
+          } else {
+            document.addEventListener('DOMContentLoaded', render, { once: true });
+          }
+        };
+
+        try {
+          const redirectCount = parseInt(sessionStorage.getItem(LOOP_GUARD_KEY) || '0', 10) || 0;
+          if (redirectCount >= MAX_REDIRECTS) {
+            sessionStorage.removeItem(LOOP_GUARD_KEY);
+            sessionStorage.removeItem(SESSION_KEY);
+            showFallbackError();
+            return;
+          }
+
+          const { pathname, search, hash } = window.location;
+          const targetUrl = pathname + search + hash;
+
+          sessionStorage.setItem(LOOP_GUARD_KEY, String(redirectCount + 1));
+          sessionStorage.setItem(SESSION_KEY, targetUrl);
+          window.location.replace(BASE_PATH);
+        } catch {
+          showFallbackError();
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <h1>404 - Page Not Found</h1>
+      <p>Please enable JavaScript or <a href="/kather-docs/">return to the homepage</a>.</p>
+    </noscript>
+  </body>
 </html>

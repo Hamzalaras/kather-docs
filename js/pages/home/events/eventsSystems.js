@@ -1,29 +1,16 @@
-import { makeHomePageMainEventSystem, registerHomePageMainCustomEvents } from './main/customize.js';
-import { getHomePageMainMappedReceivers } from './main/listeners.js';
-import { makeHomePageLinesHoldersEventSystem, registerHomePageLinesHoldersCustomEvents } from './lines/customize.js';
-import { getHomePageLinesHoldersMappedReceivers } from './lines/listeners.js';
-import { homePageMainCbs, homePageLinesHoldersCbs } from '../cbs/defineCbs.js';
+import { makeHomeMainEventSystem, registerHomeMainCustom } from './main/customize.js';
+import { getHomeMainMappedReceivers } from './main/listeners.js';
+import { MAIN_SYSTEM_NAME } from '../constants/eventsKeys.js';
+import { mainHandlers } from '../handlers/defineHandlers.js';
 
-
-export const prepareHomePageEventsSystems = () => new Map([
-    ['homePageMain', {
-            cbs: homePageMainCbs,
+export const prepareHomeEventsSystems = () => new Map([
+    [MAIN_SYSTEM_NAME, {
+            handlers: mainHandlers,
             abortController: null,
-            makePageEventSystem: makeHomePageMainEventSystem,
+            eventSystemMaker: makeHomeMainEventSystem,
             eventSystem: null,
-            registerCustomEvents: registerHomePageMainCustomEvents,
-            customEventsReferences: null,
-            getPageMappedReceivers: getHomePageMainMappedReceivers,
+            customEventsRegister: registerHomeMainCustom,
+            getMappedReceivers: getHomeMainMappedReceivers,
         }
-    ],
-    ['homePageLinesHolders', {
-            cbs: homePageLinesHoldersCbs,
-            abortController: null,
-            makePageEventSystem: makeHomePageLinesHoldersEventSystem,
-            eventSystem: null,
-            registerCustomEvents: registerHomePageLinesHoldersCustomEvents,
-            customEventsReferences: null,
-            getPageMappedReceivers: getHomePageLinesHoldersMappedReceivers,
-        }
-    ],
+    ]
 ]);

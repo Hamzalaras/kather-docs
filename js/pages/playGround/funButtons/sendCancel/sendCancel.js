@@ -1,19 +1,21 @@
-import { sendApiCall } from './send.js';
-import { cancelApiCall } from './cancel.js';
+import { getCachedRouteVal } from '../../../../routes/routes.js';
+import { ROUTES } from '../../../../constants/routes.js';
+import { errorManager } from '../../../../systems/errors/errorManager.js';
+import { MAIN_EVENTS_KEYS } from '../../constants/eventsKeys.js';
 
 
+export const sendCancelButtonHandler = async (context) => {
 
-export const sendCancelButtonHandler = ({ playGroundPageState, getParams }) => {
-    if (typeof getParams === 'function') {
-        ({ playGroundPageState } = getParams());
-    }
+    const mainEventSystem = context.eventSystem;
+    const playGroundState = getCachedRouteVal(ROUTES.PLAY_GROUND).depot.states.playGroundState;
 
-    const { eventSystem } = playGroundPageState.apiCall;
-    if (playGroundPageState.apiCall.isSending) {
-        eventSystem.emit({ eventName: 'enable-elements', playGroundPageState });
-        cancelApiCall({ playGroundPageState });
+    if (playGroundState.abortController) {
+        playGroundState.abortController.controller.abort();
     } else {
-        eventSystem.emit({ eventName: 'disable-elements', playGroundPageState });
-        sendApiCall({ playGroundPageState });
+        const eventOutcome = await mainEventSystem.trigger(
+            MAIN_EVENTS_KEYS.GET_API_RESPONSE,
+            { playGroundState }
+        );
+        await errorManager(eventOutcome);
     }
 };

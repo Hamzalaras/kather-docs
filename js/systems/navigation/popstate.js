@@ -1,6 +1,5 @@
 import { changePageTo } from './changePageTo.js';
 import { getCurrentPath } from './helpers/pathManipulation.js';
-import { globalErrorSystem } from '../errorSystem/error.js';
 
 const popstateHandler = async (event) => {
     try {
@@ -10,10 +9,6 @@ const popstateHandler = async (event) => {
             addToHistory: false,
         });
     } catch (error) {
-        globalErrorSystem.handle({ 
-            error,
-            context: 'popstateHandler:changePageTo:popstate.js',
-        });
     }
 };
 

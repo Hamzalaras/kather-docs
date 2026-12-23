@@ -1,17 +1,16 @@
-import { makePlayGroundPageMainEventSystem, registerPlayGroundPageMainCustomEvents } from './main/customize.js';
-import { getPlayGroundPageMainMappedReceivers } from './main/listeners.js';
-import { playGroundPageMainCbs } from '../cbs/defineCbs.js';
+import { MAIN_SYSTEM_NAME } from '../constants/eventsKeys.js';
+import { mainHandlers } from '../handlers/defineHandlers.js';
+import { makePlayGroundMainEventSystem, registerPlayGroundMainCustom } from './main/customize.js';
+import { getPlayGroundMainMappedReceivers } from './main/listeners.js';
 
-
-export const preparePlayGroundPageEventsSystems = () => new Map([
-    ['playGroundPageMain', {
-            cbs: playGroundPageMainCbs,
+export const preparePlayGroundEventsSystems = () => new Map([
+    [MAIN_SYSTEM_NAME, {
+            handlers: mainHandlers,
             abortController: null,
-            makePageEventSystem: makePlayGroundPageMainEventSystem,
+            eventSystemMaker: makePlayGroundMainEventSystem,
             eventSystem: null,
-            registerCustomEvents: registerPlayGroundPageMainCustomEvents,
-            customEventsReferences: null,
-            getPageMappedReceivers: getPlayGroundPageMainMappedReceivers,
+            customEventsRegister: registerPlayGroundMainCustom,
+            getMappedReceivers: getPlayGroundMainMappedReceivers,
         }
-    ],
+    ]
 ]);

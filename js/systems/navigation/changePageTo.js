@@ -2,49 +2,38 @@ import { getRouteVal, getCachedRouteVal } from '../../routes/routes.js';
 import { initPage } from './initPage.js';
 import { closePage } from './close.js';
 import { getTargetPath, addPathToHistory, getCurrentPath } from './pathManipulation.js';
-import { getGlobalEvents } from '../../globals/globalVariables/globalEventsSystems.js';
-import { getGlobalDepotValue } from '../../globals/globalVariables/globalDepot.js';
+import { setInGlobalDepotValue } from '../../globals/globalVariables/globalDepot.js';
+import { CURRENT_PATH } from '../../constants/routes.js';
 
-export const changePageTo = async ({ currentPath, targetPath, eventObject, addToHistory = true }) => {
-    const globalEventSystem = getGlobalEvents({ name: 'global' });
-    const flags = getGlobalDepotValue({ mainKey: 'flags' });
-    flags.openChangePageGate = true;
-    
+export const changePageTo = async (context, next) => {
+
+    const {
+        eventObject,
+        currentPath, targetPath,
+        addToHistory,
+    } = context;
+
     const resolvedCurrentPath = currentPath ?? getCurrentPath();
-    const resolvedTargetPath = targetPath ?? getTargetPath({ eventObject });
+    const resolvedTargetPath = targetPath ?? getTargetPath(eventObject);
     
-    if (resolvedCurrentPath === resolvedTargetPath) return;
-    
-    let currentRouteVal, targetRouteVal;
-    try {
-        currentRouteVal = getCachedRouteVal({ pathName: resolvedCurrentPath });
-        if (!currentRouteVal) throw new Error(`Current path not found: ${resolvedCurrentPath}`);
-        
-        targetRouteVal = await getRouteVal({ pathName: resolvedTargetPath });
-        if (!targetRouteVal) throw new Error(`Target path not found: ${resolvedTargetPath}`);
-    } catch (error) {
-        console.log(error);
-        await globalEventSystem.emit({
-            eventName: 'non-fatal-error',
-            eventSystem: globalEventSystem,
-            title: 'Navigation Error',
-            message: error.message,
-        });
-        return;
+    if (resolvedCurrentPath === resolvedTargetPath) {
+        return next();
     }
+
+    const currentRouteVal = getCachedRouteVal(resolvedCurrentPath);
+    if (!currentRouteVal) throw new Error();
+
+    const targetRouteVal = await getRouteVal(resolvedTargetPath);
+    if (!targetRouteVal) throw new Error();
 
     if (addToHistory) {
-        addPathToHistory({ targetPath: resolvedTargetPath });
-    }
-    
-    try {
-        await closePage({ routeVal: currentRouteVal });
-        await initPage({ routeVal: targetRouteVal });
-    } catch (error) {
-        console.log(error);
-        await globalEventSystem.emit({ eventName: 'fatal-error' });
-        return;
+        addPathToHistory(null, resolvedTargetPath);
     }
 
-    setTimeout(() => flags.openChangePageGate = false, 0);
+    await closePage(currentRouteVal);
+    await initPage(targetRouteVal);
+
+    setInGlobalDepotValue(resolvedTargetPath, CURRENT_PATH, []);
+
+    next();
 };
